@@ -38,7 +38,8 @@ import {
   Download,
   Key,
   LockKeyhole,
-  PlusCircle
+  PlusCircle,
+  Edit3
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -62,6 +63,7 @@ interface ManagerDashboardProps {
   onAddFeedback: (attemptId: string, feedback: string) => void;
   onAddEmployee: (employee: Employee) => void;
   onDeleteEmployee: (id: string) => void;
+  onUpdateEmployee: (employee: Employee) => void;
   onDeleteTest: (testId: string) => void;
   onOpenTestForm: (testId: string) => void;
   departments: DepartmentConfig[];
@@ -81,6 +83,7 @@ export default function ManagerDashboard({
   onAddFeedback,
   onAddEmployee,
   onDeleteEmployee,
+  onUpdateEmployee,
   onDeleteTest,
   onOpenTestForm,
   departments,
@@ -114,6 +117,14 @@ export default function ManagerDashboard({
   const [newEmpEmail, setNewEmpEmail] = useState('');
   const [newEmpDept, setNewEmpDept] = useState('Engineering');
   const [newEmpRole, setNewEmpRole] = useState('');
+
+  // Employee editing states
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [editEmpName, setEditEmpName] = useState('');
+  const [editEmpEmail, setEditEmpEmail] = useState('');
+  const [editEmpDept, setEditEmpDept] = useState('Engineering');
+  const [editEmpRole, setEditEmpRole] = useState('');
+  const [editEmpCode, setEditEmpCode] = useState('');
 
   // Selected folder for Employee Files
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
@@ -321,6 +332,34 @@ export default function ManagerDashboard({
     setNewEmpName('');
     setNewEmpEmail('');
     setNewEmpRole('');
+  };
+
+  // Start Editing Employee
+  const handleStartEditEmployee = (emp: Employee) => {
+    setEditingEmployee(emp);
+    setEditEmpName(emp.name);
+    setEditEmpEmail(emp.email);
+    setEditEmpDept(emp.department);
+    setEditEmpRole(emp.role);
+    setEditEmpCode(emp.employeeCode || '');
+  };
+
+  // Submit Edited Employee
+  const handleUpdateEmployeeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEmployee || !editEmpName.trim() || !editEmpEmail.trim()) return;
+
+    const updated: Employee = {
+      ...editingEmployee,
+      name: editEmpName,
+      email: editEmpEmail,
+      department: editEmpDept,
+      role: editEmpRole || 'Junior Staff Member',
+      employeeCode: editEmpCode.trim() || undefined
+    };
+
+    onUpdateEmployee(updated);
+    setEditingEmployee(null);
   };
 
   // Save manual graded exam records
@@ -762,19 +801,32 @@ export default function ManagerDashboard({
                               Folder Archive
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (window.confirm(`Are you sure you want to delete the employee folder for ${emp.name}? This will remove their record folder completely.`)) {
-                                onDeleteEmployee(emp.id);
-                              }
-                            }}
-                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                            title="Delete Employee Folder"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleStartEditEmployee(emp);
+                              }}
+                              className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
+                              title="Edit Employee Folder"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (window.confirm(`Are you sure you want to delete the employee folder for ${emp.name}? This will remove their record folder completely.`)) {
+                                  onDeleteEmployee(emp.id);
+                                }
+                              }}
+                              className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                              title="Delete Employee Folder"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
 
                         <div>
@@ -859,6 +911,14 @@ export default function ManagerDashboard({
                         <span>•</span>
                         <span>Joined: <strong className="text-slate-800">{activeEmpObj.joinedDate}</strong></span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => handleStartEditEmployee(activeEmpObj)}
+                        className="flex items-center gap-1 bg-slate-100 text-slate-700 hover:bg-slate-200 px-2.5 py-1.5 rounded-xl text-[10px] font-bold border border-slate-200 transition cursor-pointer"
+                        title="Edit Employee Folder details"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" /> Edit Info
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -2031,6 +2091,91 @@ export default function ManagerDashboard({
                 className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-lg font-bold transition shadow cursor-pointer text-xs"
               >
                 Configure Record Directory Folder
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+
+      {/* MODAL 2.5: EDIT EMPLOYEE FOLDER DETAILS */}
+      {editingEmployee && (
+        <div id="modal-edit-employee" className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-100 overflow-hidden">
+            <div className="p-5 bg-slate-900 text-white flex justify-between items-center">
+              <div>
+                <h3 className="font-bold">Edit Employee Directory Folder</h3>
+                <p className="text-[10px] text-slate-400">Update details for {editingEmployee.name}.</p>
+              </div>
+              <button onClick={() => setEditingEmployee(null)} className="text-slate-400 hover:text-white cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateEmployeeSubmit} className="p-5 space-y-4">
+              <div className="space-y-1">
+                <label className="font-bold text-slate-700">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editEmpName}
+                  onChange={(e) => setEditEmpName(e.target.value)}
+                  className="w-full border border-slate-200 bg-slate-50 rounded-lg p-2 focus:outline-none focus:border-indigo-500 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-slate-700">Official Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={editEmpEmail}
+                  onChange={(e) => setEditEmpEmail(e.target.value)}
+                  className="w-full border border-slate-200 bg-slate-50 rounded-lg p-2 focus:outline-none focus:border-indigo-500 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-bold text-slate-700 block text-[11px]">Department</label>
+                  <select
+                    value={editEmpDept}
+                    onChange={(e) => setEditEmpDept(e.target.value)}
+                    className="w-full border border-slate-200 bg-slate-50 rounded-lg p-2 focus:outline-none text-xs font-semibold text-slate-800"
+                  >
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.name}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-bold text-slate-700">Role / Position</label>
+                  <input
+                    type="text"
+                    value={editEmpRole}
+                    onChange={(e) => setEditEmpRole(e.target.value)}
+                    className="w-full border border-slate-200 bg-slate-50 rounded-lg p-2 focus:outline-none focus:border-indigo-500 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-slate-700">Employee Code</label>
+                <input
+                  type="text"
+                  placeholder="e.g. EMP-1234"
+                  value={editEmpCode}
+                  onChange={(e) => setEditEmpCode(e.target.value)}
+                  className="w-full border border-slate-200 bg-slate-50 rounded-lg p-2 focus:outline-none focus:border-indigo-500 text-xs"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-lg font-bold transition shadow cursor-pointer text-xs"
+              >
+                Save Folder Changes
               </button>
             </form>
           </div>

@@ -228,6 +228,13 @@ export default function App() {
     }
   };
 
+  const handleUpdateEmployee = (updatedEmp: Employee) => {
+    updateEmployees(employees.map(emp => emp.id === updatedEmp.id ? updatedEmp : emp));
+    if (isSupabaseConfigured() && supabaseActive) {
+      upsertEmployee(updatedEmp).catch(e => console.error('Supabase upsert employee error:', e));
+    }
+  };
+
   const handleCompleteTest = (newAttempt: Omit<TestAttempt, 'id'>) => {
     const completeObj: TestAttempt = {
       ...newAttempt,
@@ -353,6 +360,7 @@ export default function App() {
                 onAddFeedback={handleAddFeedback}
                 onAddEmployee={handleAddEmployee}
                 onDeleteEmployee={handleDeleteEmployee}
+                onUpdateEmployee={handleUpdateEmployee}
                 onDeleteTest={handleDeleteTest}
                 onOpenTestForm={(testId) => {
                   setSelectedTestId(testId);
