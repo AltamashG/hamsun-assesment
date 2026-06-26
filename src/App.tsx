@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Shield, GraduationCap, RefreshCw, Award, Users, BookOpen, UserCheck, Clipboard } from 'lucide-react';
+import { Shield, GraduationCap, Award, Users, BookOpen, UserCheck, Clipboard } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Employee, Test, TestAttempt, DepartmentConfig } from './types';
 import { INITIAL_EMPLOYEES, INITIAL_TESTS, INITIAL_ATTEMPTS } from './data/defaultData';
@@ -246,41 +246,6 @@ export default function App() {
     }
   };
 
-  // Reset to original default data state helper
-  const handleResetData = async () => {
-    if (window.confirm("Are you sure you want to reset all test assessments, junior employees, and attempt logs to original high-fidelity presets?")) {
-      setEmployees(INITIAL_EMPLOYEES);
-      setTests(INITIAL_TESTS);
-      setAttempts(INITIAL_ATTEMPTS);
-      setDepartments(INITIAL_DEPARTMENTS);
-      localStorage.setItem('portal_employees', JSON.stringify(INITIAL_EMPLOYEES));
-      localStorage.setItem('portal_tests', JSON.stringify(INITIAL_TESTS));
-      localStorage.setItem('portal_attempts', JSON.stringify(INITIAL_ATTEMPTS));
-      localStorage.setItem('portal_departments', JSON.stringify(INITIAL_DEPARTMENTS));
-
-      if (isSupabaseConfigured() && supabaseActive) {
-        setSupabaseLoading(true);
-        try {
-          for (const emp of employees) await deleteEmployee(emp.id).catch(() => {});
-          for (const t of tests) await deleteTest(t.id).catch(() => {});
-          for (const att of attempts) await deleteAttempt(att.id).catch(() => {});
-          for (const d of departments) await deleteDepartment(d.id).catch(() => {});
-
-          for (const emp of INITIAL_EMPLOYEES) await upsertEmployee(emp);
-          for (const t of INITIAL_TESTS) await upsertTest(t);
-          for (const att of INITIAL_ATTEMPTS) await upsertAttempt(att);
-          for (const d of INITIAL_DEPARTMENTS) await upsertDepartment(d);
-
-          alert('Successfully reset and synchronized default templates to your live Supabase database!');
-        } catch (err) {
-          console.error('Error resetting Supabase database:', err);
-        } finally {
-          setSupabaseLoading(false);
-        }
-      }
-    }
-  };
-
   return (
     <div id="main-app-shell" className="min-h-screen bg-slate-50/70 text-slate-800 font-sans antialiased pb-12 flex flex-col">
       {/* Navigation Header */}
@@ -326,15 +291,6 @@ export default function App() {
               <span className="hidden sm:inline">Student Exam Form</span>
             </button>
           </div>
-
-          {/* Admin Controls reset */}
-          <button
-            onClick={handleResetData}
-            title="Reset data to original presets"
-            className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 border border-transparent hover:border-slate-200 rounded-xl transition cursor-pointer"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
 
         </div>
       </header>
