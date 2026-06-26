@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS attempts (
   custom_field_answers JSONB,
   score INTEGER NOT NULL,
   total_points INTEGER NOT NULL,
-  percentage INTEGER NOT NULL,
+  percentage NUMERIC NOT NULL,
   started_at TEXT NOT NULL,
   completed_at TEXT NOT NULL,
   status TEXT NOT NULL,
